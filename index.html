@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서아 허브 | 영상 · 블로그 · 추천템</title>
+<meta name="description" content="영상과 블로그 글, 추천 상품 링크를 한곳에 모았습니다.">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17211e;--soft:#5c6965;--line:#d9e0dd;--point:#0b6b57;--ad:#fff3c4;--ad-ink:#5a4300}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1c2421;--ink:#eef3f1;--soft:#a3b0ab;--line:#33403b;--point:#5fd0b2;--ad:#3b3110;--ad-ink:#ffe28a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.ad{position:sticky;top:0;z-index:2;background:var(--ad);color:var(--ad-ink);text-align:center;font-size:13px;padding:9px 16px}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 56px}
+h1{margin:0;font-size:28px;line-height:1.3}
+.sub{margin:4px 0 22px;color:var(--soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--point);border-color:var(--point);color:var(--bg)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.item{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none}
+.item:hover{border-color:var(--point)}
+.item h2{margin:8px 0 4px;font-size:18px;line-height:1.4}
+.item p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.kind{color:var(--point);font-size:13px;font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:auto;font-size:14px}
+.foot time{color:var(--soft)} .foot b{color:var(--point)}
+.empty{padding:36px 0;color:var(--soft)}
+:focus-visible{outline:3px solid var(--point);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="ad">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+<main class="wrap">
+  <h1>서아 허브</h1>
+  <p class="sub">영상, 블로그 글, 추천 상품을 한곳에 모았습니다.</p>
+  <div class="tabs" role="group" aria-label="종류 고르기">
+    <button data-type="all" aria-pressed="true">전체</button>
+    <button data-type="video" aria-pressed="false">영상</button>
+    <button data-type="blog" aria-pressed="false">블로그</button>
+    <button data-type="product" aria-pressed="false">추천템</button>
+  </div>
+  <div class="list" id="list" aria-live="polite"><p class="empty">불러오는 중입니다.</p></div>
+</main>
+<script>
+const KIND = {video: ["영상", "영상 보기"], blog: ["블로그", "글 읽기"], product: ["추천템 · 광고", "상품 보기"]};
+const list = document.getElementById("list"), tabs = [...document.querySelectorAll(".tabs button")];
+let items = [];
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function card(it) {
+  const [name, action] = KIND[it.type], a = el("a", "", "item"), foot = el("div", "", "foot");
+  a.href = it.url; a.target = "_blank";
+  a.rel = it.type === "product" ? "sponsored noopener" : "noopener";
+  foot.append(el("time", (it.date || "").replaceAll("-", ".")), el("b", action));
+  a.append(el("span", name, "kind"), el("h2", it.title), el("p", it.summary), foot);
+  return a;
+}
+function show(type) {
+  tabs.forEach(b => b.setAttribute("aria-pressed", b.dataset.type === type));
+  const rows = items.filter(it => type === "all" || it.type === type);
+  list.replaceChildren(...(rows.length ? rows.map(card) : [el("p", "아직 올린 것이 없습니다.", "empty")]));
+}
+tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.type)));
+fetch("data.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(rows => {
+  items = rows.filter(it => KIND[it.type] && it.title && /^https:\/\//.test(it.url));
+  show("all");
+}).catch(() => list.replaceChildren(el("p", "목록을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.", "empty")));
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sample-video",
+    "type": "video",
+    "title": "[샘플] 영상 제목",
+    "summary": "영상을 한 줄로 소개하는 자리입니다.",
+    "url": "https://example.com/video",
+    "date": "2026-12-31"
+  },
+  {
+    "id": "sample-blog",
+    "type": "blog",
+    "title": "[샘플] 블로그 글 제목",
+    "summary": "글 내용을 한 줄로 소개하는 자리입니다.",
+    "url": "https://example.com/blog",
+    "date": "2026-12-31"
+  },
+  {
+    "id": "sample-product",
+    "type": "product",
+    "title": "[샘플] 추천 상품 이름",
+    "summary": "추천하는 까닭을 한 줄로 적는 자리입니다.",
+    "url": "https://example.com/product",
+    "date": "2026-12-31"
+  }
+]
